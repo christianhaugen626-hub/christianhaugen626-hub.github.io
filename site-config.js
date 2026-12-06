@@ -1,13 +1,12 @@
-// Paste the firebaseConfig object from Firebase (Project settings > Your apps > Web app).
-// Leave apiKey empty and the site still works, saving on each device only.
+// Firebase web config. These values are public by design; the Firestore rules keep your data private.
 window.SITE = {
-  ownerEmail: "",   // your Google email, e.g. "you@gmail.com"
+  ownerEmail: "",
   firebase: {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    storageBucket: "",
-    messagingSenderId: "",
-    appId: ""
+    apiKey: "AIzaSyCLVfWRt9M_yF1YpNSZNlRawoPOzMu4nAs",
+    authDomain: "haugen-site.firebaseapp.com",
+    projectId: "haugen-site",
+    storageBucket: "haugen-site.firebasestorage.app",
+    messagingSenderId: "353675598780",
+    appId: "1:353675598780:web:972dc2bf98c3f0e1aba9b9"
   }
 };
