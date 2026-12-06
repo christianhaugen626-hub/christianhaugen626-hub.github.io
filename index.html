@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#11130f">
+<title>Christian Haugen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE a cadet's daily-use field kit: dark, quiet, exact
+   IDEA an orienteering map at night; every page is a control on the course
+   PICTURE home is the course map, controls are the doors into each section
+   COLOUR forest-night ground, contour brown, open-land ochre, course magenta, water blue
+   TYPE Archivo throughout, heavy for titles and figures
+   LAYOUT laptop: sidebar + main panel; phone: top bar with scrolling tabs, one column */
+:root{color-scheme:dark;--bg:#11130f;--side:#0b0d0a;--panel:#1a1d17;--panel2:#22261f;--ink:#ece6d8;--soft:#a39d8e;--line:#2e3329;--brown:#c08350;--ochre:#d9b04a;--mag:#ff4aa6;--blue:#5fb4d8;--ok:#8fcf7a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px);font-weight:800}
+h2{font-size:20px;font-weight:700}
+h3{font-size:17px;font-weight:700}
+a{color:var(--mag)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100%}
+.side{background:var(--side);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px;text-decoration:none;color:var(--ink)}
+.brand b{font-size:17px}
+.brand small{display:block;color:var(--soft);font-size:13px}
+.grp{font-size:13px;color:var(--soft);padding:14px 10px 4px}
+.nav a{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;padding:9px 10px;border-radius:8px;font-size:15px;min-height:40px}
+.nav a svg{flex:none}
+.nav a:hover{background:var(--panel)}
+.nav a.on{background:var(--panel2);color:#fff}
+.nav a.on svg *{stroke:var(--mag)}
+.main{padding:24px clamp(16px,4vw,48px) 48px;max-width:1240px;width:100%}
+.view{display:none}
+.view.on{display:block}
+.vh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:22px}
+.vh p{margin:6px 0 0;color:var(--soft)}
+@media(max-width:820px){
+ #authBtn{margin:0!important;flex:none}
+ .app{grid-template-columns:1fr}
+ .side{position:sticky;top:0;z-index:10;height:auto;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+ .brand{padding:0}.brand small{display:none}
+ .grp{display:none}
+ .nav{display:flex;overflow-x:auto;gap:2px;scrollbar-width:none}
+ .nav a{flex:none;font-size:14px;padding:8px 10px}
+ .nav a svg{display:none}
+}
+</style>
+<div class="app">
+<aside class="side">
+  <a class="brand" href="#map"><svg width="26" height="24" viewBox="0 0 26 24" aria-hidden="true"><path d="M13 2 L24 21 L2 21 Z" fill="none" stroke="#ff4aa6" stroke-width="3"/></svg><span><b>Christian Haugen</b><small>USMA '29 · Philosophy</small></span></a>
+  <button class="btn ghost" id="authBtn" style="margin:0 8px 8px;min-height:40px;padding:8px 14px">Sign in</button>
+  <nav class="nav" id="nav" aria-label="Sections"></nav>
+</aside>
+<main class="main">
+
+<style>
+.mapwrap{position:relative;height:clamp(380px,62vh,620px);border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#141711}
+.mapwrap svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mapwrap .ctl{cursor:pointer}
+.mapwrap .ctl:hover circle,.mapwrap .ctl:focus circle{stroke-width:5}
+.mapwrap .ctl:focus{outline:none}
+.mapwrap text{paint-order:stroke;stroke:#141711;stroke-width:5px;stroke-linejoin:round}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:12px;color:var(--soft);font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.leg{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.2s ease-out .15s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+</style>
+<section class="view" id="v-map">
+  <div class="vh"><div><h1 id="greet">Good evening, Christian</h1><p id="dateline"></p></div></div>
+  <div class="mapwrap"><svg id="mapsvg" role="img" aria-label="Course map; each control opens a section"></svg></div>
+  <div class="legend"><span><svg width="16" height="14"><path d="M8 1 L15 13 L1 13Z" fill="none" stroke="#ff4aa6" stroke-width="2"/></svg>Start: Today</span><span><svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="none" stroke="#ff4aa6" stroke-width="2"/></svg>Control: tap to open</span><span><svg width="18" height="18"><circle cx="9" cy="9" r="8" fill="none" stroke="#ff4aa6" stroke-width="1.6"/><circle cx="9" cy="9" r="5" fill="none" stroke="#ff4aa6" stroke-width="1.6"/></svg>Finish: Contact</span></div>
+</section>
+
+<style>
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card h2{margin-bottom:12px}
+.cd{display:flex;flex-direction:column;gap:2px}
+.cd .n{font-size:clamp(40px,5vw,56px);font-weight:800;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.cd .n small{font-size:18px;color:var(--soft);font-weight:600;margin-left:4px}
+.cd .l{font-weight:700}
+.cd .d{color:var(--soft);font-size:14px}
+.cd .bar{height:6px;background:var(--line);border-radius:3px;margin-top:10px;overflow:hidden}
+.cd .bar i{display:block;height:100%;background:var(--mag)}
+.quote{font-size:19px;line-height:1.45;margin:0}
+.quote+p{color:var(--soft);margin:10px 0 0;font-size:14px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list .when{color:var(--soft);font-size:14px;white-space:nowrap;margin-left:auto}
+.list .x{background:none;border:0;color:var(--soft);cursor:pointer;width:32px;height:32px;border-radius:6px;flex:none}
+.list .x:hover{background:var(--panel2);color:var(--ink)}
+.chk{appearance:none;width:22px;height:22px;border:2px solid var(--mag);border-radius:50%;flex:none;cursor:pointer;margin:0}
+.chk:checked{background:var(--mag);box-shadow:inset 0 0 0 3px var(--panel)}
+.done span.t{text-decoration:line-through;color:var(--soft)}
+.add{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.add input,.add select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:16px;min-height:44px}
+.add input[type=text]{flex:1 1 180px}
+.btn{background:var(--mag);color:#1a0010;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:44px}
+.btn.ghost{background:var(--panel2);color:var(--ink)}
+.empty{color:var(--soft);font-size:14px;padding:8px 0}
+.tag{font-size:13px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--panel2);white-space:nowrap}
+.tag.exam{color:var(--mag)}.tag.due{color:var(--ochre)}.tag.event{color:var(--blue)}.tag.leave{color:var(--ok)}
+.sample{font-size:13px;color:var(--soft);margin:10px 0 0}
+.sync{font-size:14px;margin:4px 0 0;display:flex;align-items:center;gap:8px}
+.sync::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--soft);flex:none}
+.sync.ok::before{background:var(--ok)}
+.file{position:relative;overflow:hidden;display:inline-flex;align-items:center}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.how{margin-top:16px;color:var(--soft);font-size:14px}
+.how summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:32px}
+.how ol{margin:8px 0 0;padding-left:20px}
+@media(max-width:1000px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.g3,.g2{grid-template-columns:1fr}}
+</style>
+<section class="view" id="v-today">
+  <div class="vh"><div><h1>Today</h1><p id="todayline"></p><p class="sync" id="sync">Starting…</p></div><button class="btn ghost" id="editDates">Edit countdowns</button></div>
+  <div class="grid g3" id="countdowns"></div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h2>Due this week</h2><ul class="list" id="dueList"></ul>
+      <form class="add" id="dueForm"><input type="text" id="dueText" placeholder="Add a task" aria-label="Task"><input type="date" id="dueDate" aria-label="Due date"><button class="btn">Add</button></form>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><h2>West Point weather</h2><div class="cd"><span class="n" id="wxNow">--</span><span class="d" id="wxDesc">Loading…</span></div><ul class="list" id="wxDays" style="margin-top:10px"></ul></div>
+      <div class="card"><h2>Quote of the day</h2><p class="quote" id="qText"></p><p id="qWho"></p></div>
+      <div class="card"><h2>Palabra del día</h2><p class="quote" id="wWord" style="font-weight:800;font-size:26px"></p><p id="wDef" style="color:var(--soft);margin:6px 0 0"></p></div>
+    </div>
+  </div>
+  <dialog id="dateDlg" style="background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:22px;max-width:440px;width:calc(100% - 32px)">
+    <form method="dialog" id="dateForm"><h2 style="margin-bottom:12px">Countdown dates</h2><div id="dateFields" class="grid"></div>
+    <div class="add" style="justify-content:flex-end"><button class="btn ghost" value="cancel">Cancel</button><button class="btn" value="ok">Save</button></div></form>
+  </dialog>
+</section>
+
+<section class="view" id="v-schedule">
+  <div class="vh"><div><h1>Schedule</h1><p>Deadlines, exams, games and Corps events, soonest first.</p></div></div>
+  <div class="card">
+    <ul class="list" id="evList"></ul>
+    <form class="add" id="evForm"><input type="text" id="evText" placeholder="What" aria-label="Event"><input type="date" id="evDate" aria-label="Date"><select id="evKind" aria-label="Type"><option value="due">Due</option><option value="exam">Exam</option><option value="event">Event</option><option value="leave">Leave</option></select><button class="btn">Add</button></form>
+    <p class="sample" id="evSample">Starter entries are samples. Delete them and add your own.</p>
+    <div class="add" style="align-items:center"><label class="btn ghost file">Import from Canvas (.ics)<input type="file" id="icsIn" accept=".ics,text/calendar" aria-label="Import Canvas calendar file"></label><span class="sample" id="icsMsg" style="margin:0"></span></div>
+    <details class="how"><summary>How to get your Canvas calendar file</summary><ol><li>In Canvas, open <b>Calendar</b> in the left menu.</li><li>Click <b>Calendar Feed</b> at the bottom right and copy the link.</li><li>Paste that link into your browser's address bar. A .ics file downloads.</li><li>Click <b>Import from Canvas</b> above and pick that file. Assignments, quizzes and exams from the last month onward are added; duplicates are skipped.</li></ol></details>
+  </div>
+</section>
+
+<style>
+.course{display:flex;flex-direction:column;gap:8px}
+.course .code{font-size:13px;font-weight:700;color:var(--brown)}
+.course textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:120px;resize:vertical;font-size:16px;line-height:1.5}
+.course .saved{font-size:13px;color:var(--soft);min-height:1.2em}
+</style>
+<section class="view" id="v-courses">
+  <div class="vh"><div><h1>Courses</h1><p>Notes for each class. They save on this device as you type.</p></div></div>
+  <div class="grid g2" id="courseGrid"></div>
+</section>
+
+<style>
+.compass{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
+.cfig{position:relative;min-height:340px;background:#141711;border-radius:12px;border:1px solid var(--line)}
+.cfig svg{position:absolute;inset:0;width:100%;height:100%}
+.ctrls{display:flex;flex-direction:column;gap:14px}
+.big{font-size:56px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.big small{font-size:20px;color:var(--soft)}
+input[type=range]{width:100%;accent-color:var(--mag);height:44px}
+.res{min-height:3em;color:var(--soft)}
+.score{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--soft)}
+.score b{color:var(--ink);font-size:18px}
+@media(max-width:760px){.compass{grid-template-columns:1fr}}
+</style>
+<section class="view" id="v-extras">
+  <div class="vh"><div><h1>Extras</h1><p>Five-bearing drill: read the map, shoot the bearing from start to control.</p></div></div>
+  <div class="card compass">
+    <div class="cfig"><svg id="csvg" aria-label="Bearing drill map"></svg></div>
+    <div class="ctrls">
+      <div><div style="color:var(--soft);font-size:14px">Your bearing</div><div class="big" id="bOut">0<small>°</small></div></div>
+      <input type="range" id="bIn" min="0" max="359" value="0" aria-label="Bearing in degrees">
+      <div class="add" style="margin:0"><button class="btn" id="shoot">Shoot bearing</button><button class="btn ghost" id="nextB">Next control</button></div>
+      <div class="res" id="bRes">Leg 1 of 5. North is up.</div>
+      <div class="score"><span>This round <b id="sNow">0°</b> total error</span><span>Best round <b id="sBest">none</b></span></div>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h2>Weekend pass ideas</h2><ul class="list"><li><span class="t">Hike Breakneck Ridge, Hudson Highlands</span></li><li><span class="t">Metro-North to Grand Central for a day in the city</span></li><li><span class="t">Hudson Valley apple picking and cider</span></li><li><span class="t">Orienteering meet with the Hudson Valley clubs</span></li></ul></div>
+  </div>
+</section>
+
+<style>
+.about{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+.about p{margin:0 0 12px;max-width:38em}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}
+.facts dt{color:var(--soft)}.facts dd{margin:0;font-weight:700}
+@media(max-width:760px){.about{grid-template-columns:1fr}}
+</style>
+<section class="view" id="v-about">
+  <div class="vh"><div><h1>About</h1><p>Cadet, team leader, orienteer.</p></div></div>
+  <div class="about">
+    <div class="card">
+      <p>I'm from Texas. I'm a sophomore at West Point in the Class of 2029, majoring in philosophy.</p>
+      <p>Philosophy asks the questions officers have to answer under pressure: what we owe each other, what makes an order just, and how to think clearly when the stakes are high. I'm also building my Spanish.</p>
+      <p>I want to branch Logistics.</p>
+    </div>
+    <div class="card"><dl class="facts"><dt>Class</dt><dd>USMA 2029</dd><dt>Major</dt><dd>Philosophy, B.S.</dd><dt>From</dt><dd>Texas</dd><dt>Branch goal</dt><dd>Logistics</dd><dt>Languages</dt><dd>English, Spanish (B1)</dd></dl></div>
+  </div>
+</section>
+
+<section class="view" id="v-resume">
+  <div class="vh"><div><h1>Resume</h1><p>Experience and leadership.</p></div></div>
+  <div class="grid g2">
+    <div class="card"><h2>Leadership and activities</h2><ul class="list">
+      <li><span class="t"><b>Cadet team leader</b>, U.S. Military Academy</span></li>
+      <li><span class="t"><b>Orienteering team</b>, U.S. Military Academy</span></li>
+      <li><span class="t"><b>Finance Club</b>, member</span></li>
+      <li><span class="t"><b>Hometown visit</b>: outreach to West Point candidates</span><span class="when">Nov 2026</span></li>
+    </ul></div>
+    <div class="card"><h2>Experience and education</h2><ul class="list">
+      <li><span class="t"><b>Individual research project</b>: combat power algorithm for an armor battle team (literature review)</span><span class="when">AY 27-1</span></li>
+      <li><span class="t"><b>B.S. Philosophy</b>, U.S. Military Academy</span><span class="when">2029</span></li>
+      <li><span class="t"><b>In-store shopper</b>, Tom Thumb</span></li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="view" id="v-contact">
+  <div class="vh"><div><h1>Contact</h1><p>Let's talk.</p></div></div>
+  <div class="card" style="max-width:640px">
+    <ul class="list" id="contactList"></ul>
+    <p class="sample">Reach out through LinkedIn.</p>
+    <p style="color:var(--soft);font-size:13px;margin:14px 0 0">The views expressed here are my own and do not reflect the official policy or position of the U.S. Military Academy, the Department of the Army, or the Department of Defense.</p>
+  </div>
+</section>
+
+</main>
+</div>
+
+<!-- Firebase (sync + sign-in). Paste your config into site-config.js -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="site-config.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{const v=localStorage.getItem('ch.'+k);return v?JSON.parse(v):d}catch(e){return d}};
+const hasLocal=k=>{try{return localStorage.getItem('ch.'+k)!==null}catch(e){return false}};
+let cloud=null;const busy={},again={};
+function push(k){
+  if(!cloud)return;
+  if(busy[k]){again[k]=true;return}
+  busy[k]=true;
+  cloud(k).set({v:SYNC[k].get(),at:Date.now()}).catch(e=>{if(e&&e.code==='quota_exceeded')setSync('Cloud storage is full: saving on this device','')}).finally(()=>{busy[k]=false;if(again[k]){again[k]=false;push(k)}});
+}
+const save=(k,v)=>{try{localStorage.setItem('ch.'+k,JSON.stringify(v))}catch(e){}push(k)};
+function setSync(t,c){const el=document.getElementById('sync');if(el){el.textContent=t;el.className='sync '+c}}
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const days=s=>Math.round((parse(s)-today())/864e5);
+const fmt=s=>parse(s).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+const addDays=n=>{const d=today();d.setDate(d.getDate()+n);return ymd(d)};
+
+const ICON={map:'<path d="M3 5l5-2 6 2 5-2v14l-5 2-6-2-5 2z M8 3v14 M14 5v14"/>',today:'<circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/>',schedule:'<rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 2v4M13 2v4"/>',courses:'<path d="M3 4h6a2 2 0 012 2v11a2 2 0 00-2-2H3z M17 4h-6a2 2 0 00-2 2v11a2 2 0 012-2h6z"/>',extras:'<circle cx="10" cy="10" r="7"/><path d="M12.5 7.5l-1.5 3.5-3.5 1.5 1.5-3.5z"/>',about:'<circle cx="10" cy="7" r="3"/><path d="M4 17c1-3.5 3.5-5 6-5s5 1.5 6 5"/>',resume:'<path d="M5 2h7l3 3v13H5z M8 9h5M8 12h5M8 15h3"/>',contact:'<path d="M3 5h14v10H3z M3 5l7 6 7-6"/>'};
+const NAV=[['Daily',[['map','Map'],['today','Today'],['schedule','Schedule']]],['Academics',[['courses','Courses']]],['Fun',[['extras','Extras']]],['Me',[['about','About'],['resume','Resume'],['contact','Contact']]]];
+$('nav').innerHTML=NAV.map(([g,items])=>`<div class="grp">${g}</div>`+items.map(([id,t])=>`<a href="#${id}" data-v="${id}"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[id]}</svg>${t}</a>`).join('')).join('');
+
+function route(){
+  const h=(location.hash||'#map').slice(1);const v=$('v-'+h)?h:'map';
+  document.querySelectorAll('.view').forEach(el=>el.classList.toggle('on',el.id==='v-'+v));
+  document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='map')drawMap();if(v==='extras')drawC();
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+
+/* greeting */
+const hr=new Date().getHours();
+$('greet').textContent=(hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+', Christian';
+const longDate=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+$('dateline').textContent=longDate+'. Pick a control to start.';
+$('todayline').textContent=longDate;
+
+/* map */
+const STOPS=[['today','Today',.10,.72,'start'],['schedule','Schedule',.24,.38],['courses','Courses',.42,.64],['extras','Extras',.55,.26],['about','About',.70,.58],['resume','Resume',.80,.28],['contact','Contact',.91,.70,'finish']];
+function rnd(seed){let v=seed;return()=>(v=v*16807%2147483647)/2147483647}
+function drawMap(){
+  const s=$('mapsvg'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const r=rnd(11);let g='';
+  g+=`<path d="M${W*.14} ${H*.08} C${W*.3} ${H*.02},${W*.36} ${H*.3},${W*.3} ${H*.5} S${W*.08} ${H*.42},${W*.14} ${H*.08}Z" fill="#d9b04a" opacity=".22"/>`;
+  g+=`<path d="M${W*.62} ${H*.62} C${W*.78} ${H*.55},${W*.86} ${H*.9},${W*.7} ${H*.95} S${W*.52} ${H*.8},${W*.62} ${H*.62}Z" fill="#d9b04a" opacity=".18"/>`;
+  g+=`<path d="M${W*.3} ${H*.82} C${W*.38} ${H*.72},${W*.56} ${H*.78},${W*.54} ${H*.92} S${W*.28} ${H*1.02},${W*.3} ${H*.82}Z" fill="#5fb4d8" opacity=".55"/>`;
+  g+=`<path d="M${W*.54} ${H*.9} C${W*.66} ${H*.84},${W*.72} ${H*1.0},${W} ${H*.9}" fill="none" stroke="#5fb4d8" stroke-width="2.5" opacity=".7"/>`;
+  for(const [hx,hy,n] of [[.24,.24,6],[.6,.4,7],[.86,.16,4],[.12,.36,3],[.4,.12,4],[.8,.86,4]]){
+    for(let i=1;i<=n;i++){const rx=W*.03*i+W*.012,ry=H*.055*i+5;let d='';
+      for(let j=0;j<=32;j++){const a=j/32*Math.PI*2,w=1+.13*Math.sin(a*3+hx*9)+.05*Math.cos(a*5+i);d+=(j?'L':'M')+(W*hx+Math.cos(a)*rx*w).toFixed(1)+' '+(H*hy+Math.sin(a)*ry*w).toFixed(1)}
+      g+=`<path d="${d}Z" fill="none" stroke="#c08350" stroke-width="${i%5===0?2:1}" opacity=".55"/>`}}
+  for(let i=0;i<50;i++)g+=`<circle cx="${(r()*W).toFixed(1)}" cy="${(r()*H).toFixed(1)}" r="1.5" fill="#a39d8e" opacity=".35"/>`;
+  const P=STOPS.map(p=>[p[2]*W,p[3]*H]),R=Math.max(16,Math.min(24,W*.02)),small=W<560;
+  for(let i=0;i<P.length-1;i++){const [x1,y1]=P[i],[x2,y2]=P[i+1],dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),a=(i===0?R*1.2:R)/L,b=(i===P.length-2?R*1.45:R)/L;
+    g+=`<line class="leg" pathLength="1" x1="${x1+dx*a}" y1="${y1+dy*a}" x2="${x2-dx*b}" y2="${y2-dy*b}" stroke="#ff4aa6" stroke-width="3"/>`}
+  STOPS.forEach((p,i)=>{const [x,y]=P[i];let sh;
+    if(p[4]==='start'){const a=R*1.35;sh=`<path d="M${x} ${y-a} L${x+a*.9} ${y+a*.55} L${x-a*.9} ${y+a*.55}Z" fill="rgba(0,0,0,.01)" stroke="#ff4aa6" stroke-width="3.2"/>`}
+    else if(p[4]==='finish')sh=`<circle cx="${x}" cy="${y}" r="${R*1.35}" fill="rgba(0,0,0,.01)" stroke="#ff4aa6" stroke-width="3.2"/><circle cx="${x}" cy="${y}" r="${R*.8}" fill="none" stroke="#ff4aa6" stroke-width="3.2"/>`;
+    else sh=`<circle cx="${x}" cy="${y}" r="${R}" fill="rgba(0,0,0,.01)" stroke="#ff4aa6" stroke-width="3.2"/><text x="${x+R*1.05}" y="${y-R*.85}" font-size="14" font-weight="800" fill="#ff4aa6">${i}</text>`;
+    const up=i%2===1,ty=up?y-R*1.7-6:y+R*1.7+18;let anc='middle',tx=x;
+    if(i===0){anc='start';tx=x-R}if(i===STOPS.length-1){anc='end';tx=x+R*1.35}
+    g+=`<g class="ctl" tabindex="0" role="link" data-go="${p[0]}" aria-label="Open ${p[1]}">${sh}<text x="${tx}" y="${ty}" text-anchor="${anc}" font-size="${small?13:16}" font-weight="700" fill="#ece6d8">${p[1]}</text></g>`});
+  g+=`<g transform="translate(${W-30},28)"><path d="M0 -13 L7 10 L0 5 L-7 10Z" fill="#ece6d8"/><text x="0" y="27" text-anchor="middle" font-size="13" font-weight="700" fill="#ece6d8">N</text></g>`;
+  s.innerHTML=g;
+}
+$('mapsvg').addEventListener('click',e=>{const c=e.target.closest('.ctl');if(c)location.hash=c.dataset.go});
+$('mapsvg').addEventListener('keydown',e=>{const c=e.target.closest('.ctl');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.hash=c.dataset.go}});
+const roMap=new ResizeObserver(()=>{if($('v-map').classList.contains('on'))drawMap()});roMap.observe($('mapsvg'));
+
+/* countdowns */
+const DEF_CD=[{l:'Winter leave',d:'2026-12-18',from:'2026-08-17'},{l:'Spring break',d:'2027-03-26',from:'2027-01-04'},{l:'Graduation',d:'2029-05-26',from:'2025-06-30'}];
+let cds=load('cds',DEF_CD);
+function renderCd(){
+  $('countdowns').innerHTML=cds.map(c=>{const n=days(c.d),tot=Math.max(1,(parse(c.d)-parse(c.from))/864e5),pct=Math.min(100,Math.max(0,100-n/tot*100));
+    return `<div class="card cd"><span class="l">${esc(c.l)}</span><span class="n">${n>0?n:0}<small>${n===1?'day':'days'}</small></span><span class="d">${n<0?'Passed ':''}${fmt(c.d)}</span><div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div></div>`}).join('');
+}
+$('editDates').onclick=()=>{$('dateFields').innerHTML=cds.map((c,i)=>`<label style="display:grid;gap:4px"><span style="color:var(--soft);font-size:14px">${esc(c.l)}</span><input type="date" id="cd${i}" value="${esc(c.d)}" style="background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px"></label>`).join('');try{$('dateDlg').showModal()}catch(e){}};
+$('dateDlg').addEventListener('close',()=>{if($('dateDlg').returnValue!=='ok')return;cds=cds.map((c,i)=>({...c,d:$('cd'+i).value||c.d}));save('cds',cds);renderCd()});
+
+/* due this week */
+let due=load('due',[{t:'Spanish composition draft (sample)',d:addDays(1),x:false},{t:'Physics problem set (sample)',d:addDays(2),x:false},{t:'Research lit review: three sources (sample)',d:addDays(4),x:false}]);
+function renderDue(){
+  const L=[...due].map((o,i)=>({...o,i})).sort((a,b)=>a.d.localeCompare(b.d));
+  $('dueList').innerHTML=L.length?L.map(o=>`<li class="${o.x?'done':''}"><input type="checkbox" class="chk" data-i="${o.i}" ${o.x?'checked':''} aria-label="Done"><span class="t">${esc(o.t)}</span><span class="when">${o.d?fmt(o.d):''}</span><button class="x" data-i="${o.i}" aria-label="Delete">✕</button></li>`).join(''):'<li class="empty">Nothing due. Nice.</li>';
+}
+$('dueList').addEventListener('change',e=>{if(e.target.classList.contains('chk')){due[e.target.dataset.i].x=e.target.checked;save('due',due);renderDue()}});
+$('dueList').addEventListener('click',e=>{const b=e.target.closest('.x');if(b){due.splice(b.dataset.i,1);save('due',due);renderDue()}});
+$('dueForm').addEventListener('submit',e=>{e.preventDefault();const t=$('dueText').value.trim();if(!t)return;due.push({t,d:$('dueDate').value||ymd(today()),x:false});save('due',due);$('dueText').value='';renderDue()});
+
+/* quote + word */
+const Q=[['Amateurs talk strategy. Professionals talk logistics.','Attributed to Gen. Omar N. Bradley, USMA 1915'],['Waste no more time arguing what a good man should be. Be one.','Marcus Aurelius, Meditations'],['First say to yourself what you would be; and then do what you have to do.','Epictetus, Discourses'],['We are what we repeatedly do.','Will Durant, summarizing Aristotle'],['Duty, Honor, Country.','Motto of the U.S. Military Academy'],['The unexamined life is not worth living.','Socrates, in Plato\'s Apology'],['Choose the harder right instead of the easier wrong.','The Cadet Prayer']];
+const WD=[['¡Wepa!','Expression of excitement or celebration'],['Janguear','To hang out (from English "hang")'],['Chavos','Money, cash'],['Bregar','To deal with, handle, or work through something'],['Corillo','Your crew, group of friends'],['Acho','Short for "muchacho"; used like "man" or "dude"'],['Zafacón','Trash can'],['Guagua','Bus'],['Mano','Bro (short for "hermano")'],['Brutal','Awesome, amazing'],['Chévere','Cool, great'],['Al garete','Out of control, adrift']];
+const doy=Math.floor((today()-new Date(today().getFullYear(),0,0))/864e5);
+const q=Q[doy%Q.length],w=WD[doy%WD.length];
+$('qText').textContent='“'+q[0]+'”';$('qWho').textContent=q[1];$('wWord').textContent=w[0];$('wDef').textContent=w[1];
+
+/* schedule */
+let ev=load('ev',null);const evIsSample=!ev;
+if(!ev)ev=[{t:'SS201 midterm review',d:addDays(3),k:'exam'},{t:'Orienteering practice',d:addDays(5),k:'event'},{t:'LS371 oral exam',d:addDays(8),k:'exam'},{t:'Research proposal outline',d:addDays(10),k:'due'},{t:'Winter leave begins',d:'2026-12-18',k:'leave'}];
+$('evSample').style.display=evIsSample?'':'none';
+function renderEv(){
+  const L=ev.map((o,i)=>({...o,i})).sort((a,b)=>a.d.localeCompare(b.d));
+  $('evList').innerHTML=L.length?L.map(o=>{const n=days(o.d);return `<li><span class="tag ${esc(o.k)}">${esc(o.k[0].toUpperCase()+o.k.slice(1))}</span><span class="t">${esc(o.t)}</span><span class="when">${fmt(o.d)}${n>=0?` · ${n===0?'today':n+'d'}`:''}</span><button class="x" data-i="${o.i}" aria-label="Delete">✕</button></li>`}).join(''):'<li class="empty">No events yet. Add one below.</li>';
+}
+$('evList').addEventListener('click',e=>{const b=e.target.closest('.x');if(b){ev.splice(b.dataset.i,1);save('ev',ev);$('evSample').style.display='none';renderEv()}});
+$('evForm').addEventListener('submit',e=>{e.preventDefault();const t=$('evText').value.trim(),d=$('evDate').value;if(!t||!d)return;ev.push({t,d,k:$('evKind').value});save('ev',ev);$('evText').value='';$('evSample').style.display='none';renderEv()});
+
+/* courses */
+const CO=[['SS201','Principles of Economics'],['PH201','Physics'],['LS371','Spanish: Redacción'],['Philosophy','Ethics readings'],['Research','Combat power algorithm: armor battle team'],['General','Anything else']];
+let notes=load('notes',{});
+const fillNotes=()=>document.querySelectorAll('#courseGrid textarea').forEach(t=>{if(document.activeElement!==t)t.value=notes[t.dataset.c]||''});
+$('courseGrid').innerHTML=CO.map(([c,n],i)=>`<div class="card course"><span class="code">${c}</span><h2>${n}</h2><textarea id="note${i}" data-c="${c}" aria-label="Notes for ${c}" placeholder="Notes, due dates, questions for class…">${esc(notes[c]||'')}</textarea><span class="saved" id="sv${i}"></span></div>`).join('');
+let tmr;$('courseGrid').addEventListener('input',e=>{const t=e.target;if(t.tagName!=='TEXTAREA')return;notes[t.dataset.c]=t.value;clearTimeout(tmr);const sv=$('sv'+t.id.slice(4));sv.textContent='Saving…';tmr=setTimeout(()=>{save('notes',notes);sv.textContent='Saved'},400)});
+
+/* bearing drill */
+let leg=0,target=0,errs=[],shot=false,best=load('best',null);
+const ctlPos=()=>{const a=target*Math.PI/180;return [Math.sin(a),-Math.cos(a)]};
+function newLeg(){target=Math.floor(Math.random()*360);shot=false;$('bRes').textContent=`Leg ${leg+1} of 5. North is up.`;drawC()}
+function drawC(){
+  const s=$('csvg'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const cx=W/2,cy=H/2,Rr=Math.min(W,H)*.38,[ux,uy]=ctlPos(),r=rnd(target+3);let g='';
+  for(let i=1;i<=5;i++){let d='';const ox=(r()-.5)*W*.3,oy=(r()-.5)*H*.3;for(let j=0;j<=28;j++){const a=j/28*Math.PI*2,w=1+.1*Math.sin(a*3+i);d+=(j?'L':'M')+(cx+ox+Math.cos(a)*Rr*.25*i*w).toFixed(1)+' '+(cy+oy+Math.sin(a)*Rr*.2*i*w).toFixed(1)}g+=`<path d="${d}Z" fill="none" stroke="#c08350" stroke-width="1" opacity=".45"/>`}
+  for(let x=W*.1;x<W;x+=W*.2)g+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="#5fb4d8" stroke-width="1" opacity=".35"/>`;
+  const a=16;g+=`<path d="M${cx} ${cy-a} L${cx+a*.9} ${cy+a*.55} L${cx-a*.9} ${cy+a*.55}Z" fill="none" stroke="#ff4aa6" stroke-width="3"/>`;
+  g+=`<circle cx="${cx+ux*Rr}" cy="${cy+uy*Rr}" r="14" fill="none" stroke="#ff4aa6" stroke-width="3"/>`;
+  const b=+$('bIn').value*Math.PI/180;g+=`<line x1="${cx}" y1="${cy}" x2="${cx+Math.sin(b)*Rr*1.15}" y2="${cy-Math.cos(b)*Rr*1.15}" stroke="#ece6d8" stroke-width="2" stroke-dasharray="6 5"/>`;
+  if(shot)g+=`<line x1="${cx}" y1="${cy}" x2="${cx+ux*(Rr-14)}" y2="${cy+uy*(Rr-14)}" stroke="#ff4aa6" stroke-width="3"/>`;
+  g+=`<g transform="translate(${W-24},26)"><path d="M0 -12 L6 9 L0 4 L-6 9Z" fill="#ece6d8"/><text x="0" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="#ece6d8">N</text></g>`;
+  s.innerHTML=g;
+}
+$('bIn').addEventListener('input',()=>{$('bOut').innerHTML=$('bIn').value+'<small>°</small>';drawC()});
+$('shoot').onclick=()=>{if(shot)return;shot=true;const e=Math.abs(((+$('bIn').value-target+540)%360)-180);errs.push(e);const tot=errs.reduce((a,b)=>a+b,0);$('sNow').textContent=tot+'°';
+  let msg=`Actual bearing ${target}°. You were off ${e}°. `+(e<=5?'Dead on.':e<=15?'Close enough to catch the feature.':'You would be relocating.');
+  if(errs.length===5){if(best===null||tot<best){best=tot;save('best',best)}$('sBest').textContent=best+'°';msg+=` Round over: ${tot}° total. Press Next control to go again.`}
+  $('bRes').textContent=msg;drawC()};
+$('nextB').onclick=()=>{if(errs.length>=5){errs=[];leg=0;$('sNow').textContent='0°'}else if(shot)leg++;else return;newLeg()};
+if(best!==null)$('sBest').textContent=best+'°';
+const roC=new ResizeObserver(()=>{if($('v-extras').classList.contains('on'))drawC()});roC.observe($('csvg'));
+
+/* contact */
+const CT=[['LinkedIn','Add your LinkedIn in index.html']];
+$('contactList').innerHTML=CT.map(([l,v],i)=>`<li><span style="color:var(--soft);width:8.5em;flex:none">${l}</span><span class="t" style="font-weight:700;overflow-wrap:anywhere">${esc(v)}</span><button class="btn ghost" data-v="${esc(v)}" style="margin-left:auto">Copy</button></li>`).join('');
+$('contactList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.v);b.textContent='Copied'}catch(err){b.textContent='Select to copy'}setTimeout(()=>b.textContent='Copy',1500)});
+
+/* Canvas .ics import */
+function parseICS(txt){
+  const lines=txt.replace(/\r?\n[ \t]/g,'').split(/\r?\n/);let cur=null;const out=[];
+  for(const l of lines){
+    if(l==='BEGIN:VEVENT')cur={};
+    else if(l==='END:VEVENT'){if(cur&&cur.t&&cur.d)out.push(cur);cur=null}
+    else if(cur){const i=l.indexOf(':');if(i<0)continue;const key=l.slice(0,i).split(';')[0],val=l.slice(i+1);
+      if(key==='SUMMARY')cur.t=val.replace(/\\n/gi,' ').replace(/\\([,;\\])/g,'$1').trim().slice(0,140);
+      if(key==='DTSTART'){const m=val.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})\d{2}(Z)?)?/);if(m)cur.d=m[6]?ymd(new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]))):`${m[1]}-${m[2]}-${m[3]}`}}
+  }
+  return out;
+}
+$('icsIn').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  try{
+    const cut=addDays(-30),have=new Set(ev.map(o=>o.t+'|'+o.d));let n=0;
+    if($('evSample').style.display!=='none'&&!hasLocal('ev'))ev=[];
+    for(const o of parseICS(await f.text())){if(o.d<cut||have.has(o.t+'|'+o.d))continue;have.add(o.t+'|'+o.d);ev.push({t:o.t,d:o.d,k:/exam|quiz|test|wpr|tee|midterm|final/i.test(o.t)?'exam':'due'});n++}
+    save('ev',ev);$('evSample').style.display='none';renderEv();
+    $('icsMsg').textContent=n?`Imported ${n} item${n===1?'':'s'} from ${f.name}.`:'Nothing new to import in that file.';
+  }catch(err){$('icsMsg').textContent='That file could not be read. Make sure it is the .ics file from Canvas Calendar Feed.'}
+  e.target.value='';
+});
+
+renderCd();renderDue();renderEv();newLeg();route();
+
+/* weather: West Point, NY (Open-Meteo, no key needed) */
+const WX={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Cloudy',45:'Fog',48:'Fog',51:'Drizzle',53:'Drizzle',55:'Drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Showers',81:'Showers',82:'Heavy showers',85:'Snow showers',86:'Snow showers',95:'Thunderstorms',96:'Thunderstorms',99:'Thunderstorms'};
+fetch('https://api.open-meteo.com/v1/forecast?latitude=41.39&longitude=-73.96&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,weather_code&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FNew_York&forecast_days=3')
+  .then(r=>r.json()).then(d=>{
+    const c=d.current;$('wxNow').textContent=Math.round(c.temperature_2m)+'°F';
+    $('wxDesc').textContent=(WX[c.weather_code]||'')+' · wind '+Math.round(c.wind_speed_10m)+' mph';
+    $('wxDays').innerHTML=d.daily.time.map((t,i)=>`<li><span class="t">${i===0?'Today':parse(t).toLocaleDateString('en-US',{weekday:'short'})}</span><span class="when">${esc(WX[d.daily.weather_code[i]]||'')} · ${Math.round(d.daily.temperature_2m_max[i])}° / ${Math.round(d.daily.temperature_2m_min[i])}°</span></li>`).join('');
+  }).catch(()=>{$('wxDesc').textContent='Weather is unavailable right now.'});
+
+/* cloud sync across devices (Firebase) */
+const SYNC={
+  cds:{get:()=>cds,set:v=>{cds=v;renderCd()}},
+  due:{get:()=>due,set:v=>{due=v;renderDue()}},
+  ev:{get:()=>ev,set:v=>{ev=v;$('evSample').style.display='none';renderEv()}},
+  notes:{get:()=>notes,set:v=>{notes=v||{};fillNotes()}},
+  best:{get:()=>best,set:v=>{best=v;$('sBest').textContent=best===null?'none':best+'°'}}
+};
+const CFG=window.SITE||{};
+const authBtn=$('authBtn');
+if(!window.firebase||!CFG.firebase||!CFG.firebase.apiKey){
+  setSync('Sync not set up yet: saving on this device','');authBtn.hidden=true;
+}else{
+  firebase.initializeApp(CFG.firebase);
+  const auth=firebase.auth(),fs=firebase.firestore();
+  let unsubs=[];
+  authBtn.onclick=()=>{if(auth.currentUser)auth.signOut();else auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(()=>setSync('Sign-in was cancelled','') )};
+  auth.onAuthStateChanged(u=>{
+    unsubs.forEach(f=>f());unsubs=[];cloud=null;
+    if(!u){authBtn.textContent='Sign in';setSync('Sign in to sync across your devices','');return}
+    authBtn.textContent='Sign out';
+    if(CFG.ownerEmail&&u.email!==CFG.ownerEmail){setSync('Signed in as '+u.email+'. Only the owner syncs here.','');return}
+    setSync('Connecting…','');
+    const col=fs.collection('users').doc(u.uid).collection('state');
+    cloud=k=>col.doc(k);
+    const tmo=setTimeout(()=>setSync('Cloud sync not reachable yet: saving on this device',''),10000);
+    for(const k of Object.keys(SYNC)){
+      unsubs.push(cloud(k).onSnapshot({includeMetadataChanges:false},snap=>{
+        if(snap.exists){const v=(snap.data()||{}).v;if(v!==undefined&&JSON.stringify(v)!==JSON.stringify(SYNC[k].get())){SYNC[k].set(v);try{localStorage.setItem('ch.'+k,JSON.stringify(v))}catch(e){}}}
+        else if(!snap.metadata.fromCache&&hasLocal(k))push(k);
+        if(!snap.metadata.fromCache){clearTimeout(tmo);setSync('Synced across your devices','ok')}
+      },()=>{clearTimeout(tmo);setSync('Sync stopped: saving on this device','')}));
+    }
+  });
+}
+}
+</script>
+</body>
+</html>
