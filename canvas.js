@@ -1,6 +1,9 @@
-// Loads the Canvas sync code fresh on every visit, so updates show up right away.
+// Loads the site's add-on pages fresh on every visit, so updates show up right away.
 (function () {
-  var s = document.createElement('script');
-  s.src = 'canvas-app.js?v=' + Date.now();
-  document.body.appendChild(s);
+  ['canvas-app.js', 'spanish.js'].forEach(function (f) {
+    var s = document.createElement('script');
+    s.src = f + '?v=' + Date.now();
+    s.async = false;
+    document.body.appendChild(s);
+  });
 })();
